@@ -1,0 +1,6 @@
+{
+  "name": "FindMate AI — Campus Lost & Found Detective",
+  "description": "Intelligent campus lost-and-found platform powered by multimodal Gemini Vision, explainable matching, private ownership verification, and recovery coordination.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

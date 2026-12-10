@@ -1,0 +1,386 @@
+{
+  "entities": {
+    "Institution": {
+      "title": "College Institution Registry",
+      "description": "Verified higher-education institution with official email domains and campus metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "officialDomains": { "type": "array" },
+        "campus": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "verificationStatus": { "type": "string", "enum": ["verified", "pending", "suspended"] },
+        "authorizedRepresentatives": { "type": "array" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "officialDomains", "campus", "verificationStatus", "authorizedRepresentatives", "createdAt", "updatedAt"]
+    },
+    "StaffRegistryEntry": {
+      "title": "Institutional Staff Registry Entry",
+      "description": "Authorized staff employment record scoped to a single registered institution.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "campus": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "role": { "type": "string", "enum": ["college_head", "hod", "authorized_staff"] },
+        "active": { "type": "boolean" },
+        "approvedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "staffId", "fullName", "email", "designation", "department", "campus", "role", "active", "approvedByUid", "createdAt", "updatedAt"]
+    },
+    "AdminApplication": {
+      "title": "College Administration Application & Account State",
+      "description": "Tracks staff authentication, OTP verification, registry check, and approval state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "staffId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "campus": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "role": { "type": "string", "enum": ["authorized_staff", "hod", "college_head", "college_admin", "super_admin"] },
+        "status": { "type": "string", "enum": ["unverified", "verification_pending", "awaiting_college_approval", "approved", "rejected", "suspended"] },
+        "emailVerified": { "type": "boolean" },
+        "otpVerified": { "type": "boolean" },
+        "registryMatched": { "type": "boolean" },
+        "canManageStaff": { "type": "boolean" },
+        "canApproveClaims": { "type": "boolean" },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewedByEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "staffId", "designation", "department", "institutionId", "institutionName", "campus", "role", "status", "emailVerified", "otpVerified", "registryMatched", "canManageStaff", "canApproveClaims", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated campus member profile with server-enforced RBAC role and optional institution.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["student", "authorized_staff", "hod", "college_head", "college_admin", "super_admin"] },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "department": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Approved administrator authorization record keyed by UID and bound to an institution.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["authorized_staff", "hod", "college_head", "college_admin", "super_admin"] },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "department": { "type": "string", "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "staffId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["approved", "suspended", "rejected"] },
+        "canManageAdmins": { "type": "boolean" },
+        "canApproveClaims": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "inviteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "canManageAdmins", "active", "grantedAt"]
+    },
+    "AuthorizedAdminInvite": {
+      "title": "Authorized College Admin Registry",
+      "description": "Pre-authorized college admin accounts managed by Super Admins and College Heads.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["authorized_staff", "hod", "college_head", "college_admin", "super_admin"] },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "canManageAdmins": { "type": "boolean" },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "grantedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedByEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "role", "canManageAdmins", "department", "active", "grantedByUid", "grantedByEmail", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "Administrative Audit Log",
+      "description": "Immutable append-only administrative and RBAC security audit record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorRole": { "type": "string", "enum": ["student", "authorized_staff", "hod", "college_head", "college_admin", "super_admin"] },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "action": {
+          "type": "string",
+          "enum": [
+            "ADMIN_ROLE_GRANTED",
+            "ADMIN_ROLE_REVOKED",
+            "ADMIN_SUSPENDED",
+            "ADMIN_APPROVED",
+            "ADMIN_REJECTED",
+            "STAFF_APPLICATION_SUBMITTED",
+            "OTP_VERIFIED",
+            "INSTITUTION_REGISTERED",
+            "CLAIM_APPROVED",
+            "CLAIM_REJECTED",
+            "VERIFICATION_AUDIT_RUN",
+            "ADMIN_LOGIN_VERIFIED",
+            "ADMIN_LOGIN_DENIED"
+          ]
+        },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetEmail": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "actorRole", "action", "summary", "createdAt"]
+    },
+    "LostReport": {
+      "title": "Lost Item Report",
+      "description": "Campus lost item report scoped to institution when selected.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "department": { "type": "string", "maxLength": 120 },
+        "assignedToUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Wallet & ID", "Electronics", "Keys", "Bags", "Accessories", "Documents", "Other"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "color": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "eventTimestamp": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "visionSummary": { "type": "string", "maxLength": 1000 },
+        "visionFeatures": { "type": "array" },
+        "status": { "type": "string", "enum": ["open", "matched", "claim_pending", "recovered", "closed"] },
+        "isPublicListing": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "reporterName", "title", "category", "description", "color", "location", "eventTimestamp", "status", "isPublicListing", "createdAt", "updatedAt"]
+    },
+    "FoundReport": {
+      "title": "Found Item Report",
+      "description": "Public-safe found item report; hidden verification details live in private subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "department": { "type": "string", "maxLength": 120 },
+        "assignedToUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Wallet & ID", "Electronics", "Keys", "Bags", "Accessories", "Documents", "Other"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "color": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "eventTimestamp": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "visionSummary": { "type": "string", "maxLength": 1000 },
+        "visionFeatures": { "type": "array" },
+        "status": { "type": "string", "enum": ["open", "matched", "claim_pending", "recovered", "closed"] },
+        "isPublicListing": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "reporterName", "title", "category", "description", "color", "location", "eventTimestamp", "status", "isPublicListing", "createdAt", "updatedAt"]
+    },
+    "FoundReportSecret": {
+      "title": "Found Report Private Verification Details",
+      "description": "Undisclosed item traits used exclusively by Verification Agent and Campus Admins.",
+      "type": "object",
+      "properties": {
+        "foundReportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "hiddenCharacteristics": { "type": "string", "minLength": 3, "maxLength": 1500 },
+        "dropoffLocation": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["foundReportId", "reporterId", "hiddenCharacteristics", "createdAt"]
+    },
+    "ItemMatch": {
+      "title": "Explainable Item Match",
+      "description": "AI-evaluated candidate match connecting a lost report and a found report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostReportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundReportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "overallScore": { "type": "number" },
+        "matchStrength": { "type": "string", "enum": ["Strong Match", "Moderate Match", "Weak / Unlikely"] },
+        "explanationSummary": { "type": "string", "maxLength": 1500 },
+        "matchReasons": { "type": "array" },
+        "caveats": { "type": "array" },
+        "status": { "type": "string", "enum": ["suggested", "verification_started", "approved", "dismissed", "recovered"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "lostReportId", "foundReportId", "lostOwnerId", "foundOwnerId", "overallScore", "matchStrength", "explanationSummary", "status", "createdAt", "updatedAt"]
+    },
+    "OwnershipClaim": {
+      "title": "Ownership Verification Claim",
+      "description": "Claim with private verification questions, claimant answers, AI assessment, and admin approval state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lostReportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foundReportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "finderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "department": { "type": "string", "maxLength": 120 },
+        "itemTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "questions": { "type": "array" },
+        "claimantAnswers": { "type": "array" },
+        "status": { "type": "string", "enum": ["awaiting_answers", "pending_admin_review", "approved", "rejected", "handed_over"] },
+        "pickupCode": { "type": "string", "maxLength": 40 },
+        "adminNote": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "matchId", "lostReportId", "foundReportId", "claimantId", "finderId", "itemTitle", "questions", "status", "createdAt", "updatedAt"]
+    },
+    "ClaimEvaluation": {
+      "title": "Admin-Only Claim Verification Evaluation",
+      "description": "Private AI grading and hidden comparison visible strictly to authorized Campus Admins.",
+      "type": "object",
+      "properties": {
+        "claimId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "confidenceScore": { "type": "number" },
+        "recommendation": { "type": "string", "enum": ["Recommend Approval", "Needs Further Review", "Flagged Mismatch"] },
+        "adminAssessment": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["claimId", "confidenceScore", "recommendation", "adminAssessment", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "User Notification",
+      "description": "Recovery Coordinator update delivered to an owner or finder.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "type": { "type": "string", "enum": ["match_found", "verification_required", "claim_submitted", "claim_approved", "claim_rejected", "item_recovered"] },
+        "relatedMatchId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "title", "message", "type", "read", "createdAt"]
+    },
+    "RecoveredShowcaseItem": {
+      "title": "Public Recovered Showcase Item",
+      "description": "Sanitized public record of recently recovered campus items for the home page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 140 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "recoveryHours": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 300 },
+        "recoveredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "location", "recoveryHours", "summary", "recoveredAt"]
+    }
+  },
+  "firestore": {
+    "/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/Institution" },
+      "description": "Verified college institution registry."
+    },
+    "/institutions/{institutionId}/staffRegistry/{staffEntryId}": {
+      "schema": { "$ref": "#/entities/StaffRegistryEntry" },
+      "description": "Authorized institutional staff employment records scoped to a college."
+    },
+    "/adminApplications/{userId}": {
+      "schema": { "$ref": "#/entities/AdminApplication" },
+      "description": "Staff verification and institutional approval workflow state keyed by UID."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles keyed by UID."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Approved administrator role grants keyed by UID."
+    },
+    "/authorizedAdmins/{inviteId}": {
+      "schema": { "$ref": "#/entities/AuthorizedAdminInvite" },
+      "description": "Pre-authorized college admin accounts managed by Super Admins and College Heads."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/lostReports/{reportId}": {
+      "schema": { "$ref": "#/entities/LostReport" },
+      "description": "Lost item reports."
+    },
+    "/foundReports/{reportId}": {
+      "schema": { "$ref": "#/entities/FoundReport" },
+      "description": "Public-safe found item reports."
+    },
+    "/foundReports/{reportId}/private/secrets": {
+      "schema": { "$ref": "#/entities/FoundReportSecret" },
+      "description": "Private hidden characteristics of found items."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ItemMatch" },
+      "description": "Explainable AI matches between lost and found reports."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/OwnershipClaim" },
+      "description": "Ownership verification claims."
+    },
+    "/claims/{claimId}/private/evaluation": {
+      "schema": { "$ref": "#/entities/ClaimEvaluation" },
+      "description": "Admin-only verification grading and secret comparison."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Recovery Coordinator notifications scoped to recipientId."
+    },
+    "/recoveredShowcase/{itemId}": {
+      "schema": { "$ref": "#/entities/RecoveredShowcaseItem" },
+      "description": "Sanitized public gallery of recovered campus items."
+    }
+  }
+}
